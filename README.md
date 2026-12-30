@@ -1,6 +1,14 @@
-# Synthia
+# Synthia — Multi-Agent Research System
 
-**Hệ thống web đa tác tử hỗ trợ nghiên cứu và soạn bản thảo bài báo có thể truy vết nguồn.** Người dùng đặt câu hỏi, cung cấp tài liệu hoặc dữ liệu, theo dõi từng bước và kiểm tra bản thảo trước khi sử dụng.
+<p align="center">
+  <strong>Hệ thống web đa tác tử hỗ trợ nghiên cứu và soạn bản thảo có thể truy vết nguồn.</strong><br>
+  Người dùng đặt câu hỏi, cung cấp tài liệu hoặc dữ liệu, theo dõi từng bước và kiểm tra bản thảo trước khi sử dụng.
+</p>
+
+![Synthia research workflow](assets/readme/architecture.svg)
+
+*Workflow overview: the web workspace submits a research task to FastAPI, background workers run LangGraph roles, and source/evidence state is stored for inspection.*
+
 
 [![CI · main](https://github.com/NguyenChien536/Multi-Agent-Research-System/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NguyenChien536/Multi-Agent-Research-System/actions/workflows/ci.yml?query=branch%3Amain) [![CI · develop](https://github.com/NguyenChien536/Multi-Agent-Research-System/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/NguyenChien536/Multi-Agent-Research-System/actions/workflows/ci.yml?query=branch%3Adevelop)
 
