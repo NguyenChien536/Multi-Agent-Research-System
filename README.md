@@ -1,92 +1,115 @@
-# Synthia
+# Synthia — Multi-Agent Research System
 
-**Hệ thống web đa tác tử hỗ trợ nghiên cứu và soạn bản thảo bài báo có thể truy vết nguồn.** Người dùng đặt câu hỏi, cung cấp tài liệu hoặc dữ liệu, theo dõi từng bước và kiểm tra bản thảo trước khi sử dụng.
+<p align="center">
+  <strong>A source-grounded multi-agent web platform for literature reviews, computational experiments, and structured research drafting.</strong><br>
+  Ask a question, supply documents or datasets, monitor each agent step in real time, and verify every citation before export.
+</p>
 
-[![CI · main](https://github.com/NguyenChien536/Multi-Agent-Research-System/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NguyenChien536/Multi-Agent-Research-System/actions/workflows/ci.yml?query=branch%3Amain) [![CI · develop](https://github.com/NguyenChien536/Multi-Agent-Research-System/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/NguyenChien536/Multi-Agent-Research-System/actions/workflows/ci.yml?query=branch%3Adevelop)
+<p align="center">
+  <a href="https://github.com/NguyenChien536/Multi-Agent-Research-System/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI · main" src="https://github.com/NguyenChien536/Multi-Agent-Research-System/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/NguyenChien536/Multi-Agent-Research-System/actions/workflows/ci.yml?query=branch%3Adevelop"><img alt="CI · develop" src="https://github.com/NguyenChien536/Multi-Agent-Research-System/actions/workflows/ci.yml/badge.svg?branch=develop"></a>
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white">
+  <img alt="LangGraph" src="https://img.shields.io/badge/LangGraph-Orchestrator-1C3C3C?style=flat-square">
+  <img alt="Next.js 15" src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs&logoColor=white">
+  <img alt="pgvector" src="https://img.shields.io/badge/PostgreSQL%20%2B%20pgvector-4169E1?style=flat-square&logo=postgresql&logoColor=white">
+</p>
 
 > [!IMPORTANT]
-> **Trạng thái:** bản phát hành **local qua Docker** để demo và đánh giá, chưa phải dịch vụ production công khai. CI kiểm tra code và runtime với provider giả; chất lượng bài báo và khả năng chạy với API thật cần được nghiệm thu riêng. Bản thảo không thay thế tác giả hoặc phản biện khoa học.
+> **Status &amp; Verification Boundary:** Synthia is packaged as a **local Docker demo release**, not a public production service. Automated CI validates code, migrations, Docker builds, and end-to-end runtime behavior using mock providers. Live paper quality and real provider execution depend on your configured API keys and quotas. Generated drafts **require human verification** and never replace human authors or peer review.
 
-![Workspace của Synthia với bản thảo và nguồn từ dữ liệu kiểm thử](assets/readme/research-workspace.jpg)
+---
 
-*Giao diện workspace trong một lượt kiểm thử với dữ liệu giả lập; ảnh không đại diện cho kết quả nghiên cứu thật.*
+## Interface Preview
 
-## Bắt đầu nhanh
+<p align="center">
+  <img src="assets/readme/landing-page.png" alt="Synthia editorial landing page showing three dedicated research pathways" width="100%">
+  <br>
+  <em>Landing page: choose between Literature Review, Computational Empirical, or Fieldwork / User Data workflows with bilingual EN/VI support.</em>
+</p>
 
-**Cần:** Docker Desktop đang chạy Linux containers, PowerShell, Git. Để tạo bài thật, chuẩn bị API key cho một model chat tương thích hoặc cấu hình provider máy chủ; OpenAlex và Crossref có thể tìm metadata học thuật mà không cần key. API miễn phí vẫn có quota và giới hạn đầu ra.
+<p align="center">
+  <img src="assets/readme/research-workspace.jpg" alt="Synthia research workspace with draft sections and linked source citation" width="100%">
+  <br>
+  <em>Research workspace captured during a smoke-test run with synthetic fixture data: manuscript view, live agent monitor, Q&amp;A assistant, and traceable source evidence.</em>
+</p>
 
-```powershell
-git clone https://github.com/NguyenChien536/Multi-Agent-Research-System.git
-cd Multi-Agent-Research-System
-.\scripts\release.ps1 -Action init      # máy mới: tạo secret riêng, chỉ chạy một lần
-.\scripts\release.ps1 -Action deploy    # build image, migrate DB, khởi động và kiểm health
-.\scripts\release.ps1 -Action status    # xem URL thực tế
-```
+<p align="center">
+  <img src="assets/readme/ieee-layout-synthetic.png" alt="Two-column publication export preview generated from synthetic test inputs" width="560">
+  <br>
+  <em>Export layout verification rendered from synthetic fixture inputs (two-column format with diagram, plot, table, and references — not a real submitted study).</em>
+</p>
 
-Mặc định mở **http://127.0.0.1:3080**; máy demo đã cấu hình có thể dùng cổng khác (ví dụ 3082). `init` không ghi đè cấu hình cũ. Những lần mở sau dùng `.\scripts\release.ps1 -Action start` để chạy đúng image đã chốt, không build lại source. Dùng `-Action stop` để dừng mà vẫn giữ database, tài khoản và bài nghiên cứu. **Không dùng `docker compose down -v` trên dữ liệu demo.**
+---
 
-Sau khi mở web:
-
-1. Đăng ký hoặc đăng nhập, vào **Settings → AI connection**, chọn dịch vụ, nhập API key, chọn model trong danh sách hoặc nhập **model ID đúng theo dịch vụ**, rồi lưu. Key được mã hóa ở backend và không hiện lại trên giao diện. Có thể dùng kết nối OpenAI-compatible khác ngoài OpenAI.
-2. Chọn **New Research**, nhập câu hỏi, loại nghiên cứu và mức độ; tạo bài. Nếu bài cần tài liệu hoặc dữ liệu, tải PDF/CSV tại workspace theo hướng dẫn trên màn hình.
-3. Theo dõi **Agent Monitor**; khi cần, duyệt kế hoạch hoặc bổ sung dữ liệu để tiếp tục. Bài đang chờ không chiếm worker, nên có thể tạo bài khác.
-4. Đọc **Scientific Paper**, **Sources**, **Evidence & Citations** và **Experiments & Journal** (nếu có). Sửa hoặc kiểm chứng các kết luận trước khi tải Markdown, Word hoặc gói dữ liệu được hỗ trợ.
-
-Kết nối cá nhân đã lưu được ưu tiên. Nếu người vận hành bật `USE_SERVER_PROVIDERS=true` trong env riêng, bài không có kết nối cá nhân mới dùng provider máy chủ. Đổi model không xóa token/chi phí đã tiêu của bài đang làm. Không đưa key vào issue, chat, ảnh chụp hoặc Git.
-
-## Ba loại nghiên cứu
-
-| Loại trên web | Khi nào dùng | Hệ thống tạo và giới hạn |
-|---|---|---|
-| **Tổng quan tài liệu** (`REVIEW`) | Tổng hợp nghiên cứu đã công bố cho một câu hỏi | Tìm, lưu và đối chiếu nguồn; viết bản thảo có cấu trúc, trích dẫn và điểm còn thiếu. Không tự nhận là systematic review hoặc chứng minh giả thuyết mới. |
-| **Thực nghiệm tính toán** (`EMPIRICAL_COMPUTATIONAL`) | Có dữ liệu dạng bảng để chạy quy trình được hỗ trợ | Với routine `tabular_regression_v1`, lưu dữ liệu, baseline, chỉ số, hình và nhật ký thí nghiệm rồi viết bản thảo. Chưa chạy mã Python tùy ý do AI sinh. |
-| **Nghiên cứu do con người thực hiện** (`EMPIRICAL_HUMAN`) | Cần khảo sát, lab hoặc thực địa | Đề xuất protocol rồi lưu trạng thái chờ. Người dùng thực hiện nghiên cứu bên ngoài, nạp kết quả và nguồn gốc dữ liệu để hệ thống tiếp tục. Hệ thống không tuyển người, xin phê duyệt đạo đức hoặc xác minh độc lập dữ liệu đã nạp. |
-
-Xem [bộ dữ liệu và câu hỏi demo](examples/demo) để thử ba luồng. Dữ liệu demo là **tổng hợp/giả lập**, không phải kết quả nghiên cứu trên người thật. Một bản thảo có đủ đầu mục vẫn có thể ở trạng thái `NEEDS_REVIEW`; đây là tín hiệu cần kiểm tra, không phải bài đã được duyệt.
-
-**Ví dụ bố cục xuất bản:** hình dưới đây được tạo từ dữ liệu kiểm thử tổng hợp để kiểm tra cách dàn trang hai cột, hình, bảng và chú thích. Nó không phải bài đã được chấp nhận đăng.
-
-<img src="assets/readme/ieee-layout-synthetic.png" alt="Trang bản thảo hai cột với biểu đồ và bảng từ dữ liệu kiểm thử tổng hợp" width="560">
-
-## Cách hệ thống hoạt động
+## System Architecture
 
 ```mermaid
 flowchart LR
-    U[Người dùng] --> UI[Next.js Web]
-    UI --> API[FastAPI]
-    API --> DB[(PostgreSQL + pgvector)]
-    API --> Q[(Redis)]
-    Q --> W[Celery worker]
-    W --> G[LangGraph]
-    G --> A[Researcher · Analyst · Writer · Critic]
-    A --> T[OpenAlex / Crossref / Tavily / model API]
+    U[User / Browser] --> UI[Next.js 15 Web UI]
+    UI --> API[FastAPI Gateway<br/>Auth · Ownership · Tasks]
+    API --> DB[(PostgreSQL + pgvector<br/>State · Sources · Evidence)]
+    API --> Q[(Redis Broker)]
+    Q --> W[Celery Worker]
+    W --> G[LangGraph Orchestrator]
+    G --> A[Supervisor · Researcher · Analyst<br/>Writer · Critic]
+    A --> T[OpenAlex · Crossref · Tavily<br/>BYOK Chat Model API]
     G --> DB
     W --> Q
     Q --> UI
 ```
 
-FastAPI xác thực, kiểm quyền sở hữu và ghi task. Redis/Celery chạy công việc dài ngoài HTTP; LangGraph điều phối các vai trò. Supervisor lập kế hoạch, Researcher tìm nguồn, Evidence Analyst rút bằng chứng, Writer soạn bản thảo, Critic yêu cầu sửa hoặc đánh dấu vấn đề. Methodologist và Data Analyst chỉ tham gia khi loại nghiên cứu cần. Critic là **bước kiểm tra nội bộ**, không phải phản biện độc lập. PostgreSQL lưu trạng thái/checkpoint, nguồn, bằng chứng và phiên bản; giao diện hiển thị tiến độ từ sự kiện worker. Hệ thống có giới hạn lượt gọi, thời gian và ngân sách để tránh chạy không kiểm soát.
+- **FastAPI** handles authentication, ownership checks, encrypted user API keys, file uploads, and task creation.
+- **Redis &amp; Celery** execute long-running research jobs outside HTTP request lifecycles without blocking waiting tasks.
+- **LangGraph** coordinates specialized roles: **Supervisor** (planning), **Researcher** (source retrieval), **Evidence Analyst** (claim grounding), **Writer** (draft synthesis), and **Critic** (internal review gate — not independent peer review). **Methodologist** and **Data Analyst** join when required by the research mode.
+- **PostgreSQL + pgvector** stores checkpoints, sources, evidence links, agent run logs, and draft revisions. Strict call, token, time, and cost limits prevent runaway loops.
 
-| Thư mục/file | Trách nhiệm chính |
-|---|---|
-| `backend/app/api/v1/endpoints/` | Auth, task, nguồn, báo cáo, Settings và tải tệp |
-| `backend/app/agents/` | Graph, state và các vai trò nghiên cứu/viết/phản biện |
-| `backend/app/services/`, `backend/app/tools/` | Budget, provider, search, bằng chứng, thí nghiệm, xuất bản |
-| `backend/app/prompts/templates/` | Prompt theo vai trò, tách khỏi code xử lý |
-| `backend/app/models/`, `backend/alembic/` | Dữ liệu và migration |
-| `frontend/src/app/`, `frontend/src/components/` | Trang, workspace, monitor và UI dùng lại |
-| `docker-compose.yml`, `scripts/` | Một Compose với hai profile `dev`/`prod`; lệnh vận hành và smoke test |
-| `examples/demo/` | Input tổng hợp cho ba luồng demo |
+---
 
-Chi tiết quy ước nhánh, PR và điều kiện đưa code lên `main` ở [CONTRIBUTING.md](CONTRIBUTING.md). [SRS ATI.md](SRS%20ATI.md) là yêu cầu của đồ án.
+## Three Research Modes
 
-## Phát triển và kiểm thử
+| Mode | When to Use | Output &amp; Guardrails |
+|---|---|---|
+| **Literature Review** (`REVIEW`) | Synthesize published studies for a research question | Searches, stores, and cross-checks academic sources; produces a structured draft with inline citations and gaps. Does not claim formal systematic-review status or prove new hypotheses. |
+| **Computational Empirical** (`EMPIRICAL_COMPUTATIONAL`) | Tabular CSV data evaluated with a supported routine | Executes `tabular_regression_v1`, persists dataset, baseline, metrics, plots, and experiment journal before drafting. Does **not** execute arbitrary AI-generated Python code. |
+| **Fieldwork / User Data** (`EMPIRICAL_HUMAN`) | Surveys, lab studies, or field observations | Proposes a protocol and pauses without occupying a worker until the user uploads real collected data and provenance. Does not recruit participants, obtain ethics approval, or independently verify uploaded datasets. |
 
-Môi trường `dev` dùng database, Redis, secret và volume riêng; frontend/API tự reload. Môi trường `prod` là **bản demo local** dùng image đã build, không mount source. Hai môi trường dùng cùng `docker-compose.yml`.
+Synthetic sample inputs for all three workflows are available under [`examples/demo`](examples/demo). Drafts containing all sections can still carry `NEEDS_REVIEW` status as an explicit verification signal.
+
+---
+
+## Quick Start (Docker Desktop — Recommended)
+
+**Prerequisites:** Docker Desktop (Linux containers), PowerShell, Git. For real runs, prepare a chat-model API key (OpenAI or any OpenAI-compatible provider). OpenAlex and Crossref metadata search work without a key.
 
 ```powershell
-.\scripts\dev.ps1 -Action init       # một lần trên máy mới
-.\scripts\dev.ps1 -Action start      # UI mặc định :3000, API docs :8000/api/v1/docs
+git clone https://github.com/NguyenChien536/Multi-Agent-Research-System.git
+cd Multi-Agent-Research-System
+
+.\scripts\release.ps1 -Action init      # First run only: generates isolated secrets
+.\scripts\release.ps1 -Action deploy    # Builds images, migrates DB, starts & checks health
+.\scripts\release.ps1 -Action status    # Prints the active URL (default http://127.0.0.1:3080)
+```
+
+For subsequent runs:
+- `.\scripts\release.ps1 -Action start` — start pinned images without rebuilding.
+- `.\scripts\release.ps1 -Action stop` — stop containers while preserving database, accounts, and research workspaces.
+- `.\scripts\release.ps1 -Action logs` — inspect API and worker logs.
+- `.\scripts\release.ps1 -Action backup` — back up database and artifacts outside Git (keep `APP_SECRET_KEY` to decrypt saved provider keys).
+- **Do not run `docker compose down -v` on demo data you want to keep.**
+
+### Using the Web App
+1. Register or sign in, open **Settings → AI connection**, pick a provider, enter your API key and exact model ID, and save (keys are encrypted in the backend and never displayed again).
+2. Click **New Research**, enter a question, choose a mode/depth/length/citation style, and optionally attach PDFs or CSV data.
+3. Track execution in **Agent Monitor**, approve plans if requested, and inspect **Scientific Paper**, **Sources**, **Evidence &amp; Citations**, and **Experiments &amp; Journal**.
+4. Verify all claims and export as Markdown, Word (`.docx`), or supported artifact bundles.
+
+---
+
+## Local Development &amp; CI Pipeline
+
+```powershell
+.\scripts\dev.ps1 -Action init       # Isolated dev DB, Redis, secrets, and volumes
+.\scripts\dev.ps1 -Action start      # UI :3000 · API Docs :8000/api/v1/docs
 .\scripts\dev.ps1 -Action status
 .\scripts\dev.ps1 -Action stop
 
@@ -96,22 +119,38 @@ npm test
 npm run build
 ```
 
-CI trên PR/push chạy cú pháp Python, migrate và toàn bộ backend tests với PostgreSQL/Redis **riêng cho test**, frontend tests/build, Compose build và smoke runtime không dùng provider trả phí. Xem [workflow CI](.github/workflows/ci.yml) và badge của đúng nhánh/commit. Không chạy backend tests trên database làm việc.
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) enforces **Branch policy**, **Backend syntax**, **Backend tests** (isolated PostgreSQL + `pgvector` + Redis), **Frontend build &amp; tests**, **Compose build**, and **Release runtime** smoke verification with mock providers.
 
-Khi provider thật đã cấu hình, có thể kiểm luồng API → worker → báo cáo lưu trong DB (lệnh này **có thể tiêu thụ quota/chi phí**):
-
+To run an end-to-end smoke script against a live configured instance (consumes provider quota):
 ```powershell
 .\scripts\smoke-demo.ps1 -ApiBaseUrl http://127.0.0.1:3080/api/v1 -FrontendUrl http://127.0.0.1:3080
 ```
 
-Thay `3080` bằng cổng mà `release.ps1 -Action status` in ra. Script kiểm có báo cáo được lưu, nhưng `PARTIAL`/`NEEDS_REVIEW` và một bài có văn bản vẫn **chưa** chứng minh chất lượng học thuật. Trước khi nộp, kiểm nguồn, luận điểm, số liệu/hình, giới hạn, giao diện và ba loại nghiên cứu bằng tay. `main` chỉ nhận thay đổi sau CI và kiểm demo end to end trên đúng revision.
+---
 
-## Vận hành và giới hạn
+## Repository Structure
 
-- `.\scripts\release.ps1 -Action logs` xem lỗi API/worker; trang **Agent Monitor** cho biết bước, sự kiện và hạn mức của từng bài. Khi lỗi provider, kiểm quota, model ID, khả năng xuất token và kết nối trước khi chạy tiếp từ checkpoint.
-- `.\scripts\release.ps1 -Action backup` lưu database/artifact ngoài Git. `restore` chỉ vào project/cổng mới để không ghi đè bài demo; giữ nguyên `APP_SECRET_KEY` để đọc khóa đã mã hóa. Backup có thể chứa dữ liệu riêng tư.
-- Phần tìm kiếm học thuật dùng OpenAlex/Crossref; Tavily bổ sung web search khi có key. Việc tìm được URL không chứng minh nguồn hỗ trợ một luận điểm. Citation và nội dung, đặc biệt với dữ liệu do người dùng cung cấp, vẫn cần người kiểm tra.
-- Free tier của model có thể trả 429/503, timeout hoặc giới hạn đầu ra. Key hợp lệ không bảo đảm một bài chạy liền mạch. Giá hiển thị là **ước tính**, không phải hóa đơn. Nếu hết hạn mức nội bộ, xem phần tăng allowance/tiếp tục trong workspace; đổi model không tự cấp lại allowance.
-- Không có dịch vụ HTTPS công khai, sandbox chạy code AI tùy ý, hay bảo đảm bài đạt chuẩn tạp chí/Q1. Các bài có can thiệp trên người cần tác giả tự thực hiện quy trình và tuân thủ yêu cầu đạo đức liên quan.
+| Path | Responsibility |
+|---|---|
+| `backend/app/api/v1/endpoints/` | Auth, tasks, sources, reports, model settings, and file uploads |
+| `backend/app/agents/` | LangGraph workflow, shared state, and specialized agent roles |
+| `backend/app/services/`, `backend/app/tools/` | Budgets, provider adapters, academic/web search, evidence grounding, experiments, exports |
+| `backend/app/prompts/templates/` | Role prompts separated from orchestration logic |
+| `backend/app/models/`, `backend/alembic/` | SQLAlchemy models and Alembic migrations |
+| `frontend/src/app/`, `frontend/src/components/` | Next.js pages, workspace, live monitor, and reusable UI components |
+| `docker-compose.yml`, `scripts/` | Unified `dev`/`prod` Compose definition, release &amp; backup scripts |
+| `examples/demo/` | Synthetic inputs for all three research modes |
 
-Khi đóng gói source để nộp, dùng Git hoặc `git archive`; không kèm `.env`, API key, database/volume, `storage/`, `scratch/`, `.venv/`, `node_modules/` hay bản sao lưu. Chỉ các file được Git theo dõi mới có trong gói `git archive`.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for branch naming, PR requirements, and release rules. Requirements are tracked in [`SRS ATI.md`](SRS%20ATI.md).
+
+---
+
+## Operational Notes &amp; Limitations
+
+- **Academic grounding:** Retrieving a URL does not prove a source supports a claim; citations and uploaded user datasets still require human review.
+- **Provider quotas:** Free-tier chat APIs may return `429`/`503` or truncate output. Cost counters shown in the UI are **estimates**, not provider invoices.
+- **Security boundary:** Local demo only — no public HTTPS endpoint, no arbitrary AI-generated code sandbox, and no guarantee of journal acceptance.
+
+## Author
+
+**Nguyễn Đình Chiến** — IT Student @ Hanoi University · [GitHub](https://github.com/NguyenChien536) · [LinkedIn](https://www.linkedin.com/in/%C4%91%C3%ACnh-chi%E1%BA%BFn-nguy%E1%BB%85n-48548a343/)
